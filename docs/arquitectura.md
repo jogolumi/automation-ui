@@ -1,5 +1,7 @@
 # Revisión arquitectónica
 
+Esta revisión conserva el plan inicial. La implementación y validación de Screenplay mínimo ya están documentadas en [Fase 2](fase2-screenplay.md), incluido Target y el adaptador de Allure en el fixture.
+
 ## 1. Qué conservar
 
 Conservar Actor, capacidades, interacciones, tareas y preguntas; separar el negocio de Playwright, configuración, datos y pruebas. La estructura propuesta favorece la reutilización y el diagnóstico. Su desventaja es repartir una funcionalidad pequeña entre demasiados archivos y crear carpetas sin comportamiento real.

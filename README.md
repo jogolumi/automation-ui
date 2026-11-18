@@ -1,5 +1,17 @@
 # Automatización web con Python, Playwright, Pytest y Allure
 
+## Fase 2: Screenplay mínimo disponible
+
+Se incorporaron Actor, BrowseTheWeb, los contratos Interaction/Task/Question y las interacciones Click, Enter y Press. La [entrega de Fase 2](docs/fase2-screenplay.md) explica las decisiones, archivos, comandos, resultados, errores comunes y criterios de aceptación.
+
+Para ejecutar la demostración en tu Windows, desde la raíz del proyecto:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/smoke/test_screenplay.py -v --headed
+```
+
+Resultado esperado: **4 passed**. La suite completa tiene 22 casos. El ejemplo es un formulario local sintético, sin credenciales ni servicios externos.
+
 ## Empezar en tu computadora Windows
 
 Sigue [la guía paso a paso para Windows](docs/ejecutar-en-windows.md). No necesitas ejecutar comandos de nube ni instalar Java/Node.js para la primera prueba. En PowerShell, dentro de la carpeta del proyecto:
@@ -95,7 +107,7 @@ pytest -q --alluredir=reports/verificacion
 test -s reports/allure-report/index.html
 ```
 
-Resultado esperado en la suite completa: siete pruebas aprobadas, seis de configuración y una de navegador. `-m smoke` ejecuta solo una. Verificar en los resultados Allure `status=passed`, etiquetas y pasos; abrir el HTML en un visor autorizado cuando se disponga de él.
+Resultado esperado actual en la suite completa: 22 pruebas aprobadas. `-m smoke` ejecuta cinco casos: uno de Fase 1 y cuatro de Fase 2. Verificar en los resultados Allure `status=passed`, etiquetas y pasos; abrir el HTML en un visor autorizado cuando se disponga de él.
 
 También se validó el hook provocando un fallo deliberado en una prueba temporal **fuera de la suite**: pytest devolvió 1, el JSON mantuvo el error original y referenció una captura PNG no vacía. No añadir ese fallo a las pruebas normales ni contar esa ejecución como aprobada.
 
@@ -118,4 +130,4 @@ También se validó el hook provocando un fallo deliberado en una prueba tempora
 
 La Fase 1 requiere que los checks obligatorios anteriores pasen, sin secretos nuevos versionados, con resultados distinguibles de los del proyecto legado. Headed y la aplicación real se mantienen como verificaciones separadas. El estado ejecutado de esta entrega se detalla en `docs/validacion-fase1.md`.
 
-Próximo incremento: Fase 2, núcleo Screenplay mínimo y composición de Click, Enter y Press con el formulario controlado. Después, Fase 3 requiere URL autorizada, usuarios sintéticos, estados positivo/negativo y observación del DOM de login. No se implementarán altas, modificaciones, API ni escrituras de bases de datos sin contratos y autorizaciones correspondientes.
+La Fase 2 está implementada y documentada en `docs/fase2-screenplay.md`. El próximo incremento es Fase 3, que requiere URL autorizada, usuarios sintéticos, estados positivo/negativo y observación del DOM de login. No se implementarán altas, modificaciones, API ni escrituras de bases de datos sin contratos y autorizaciones correspondientes.

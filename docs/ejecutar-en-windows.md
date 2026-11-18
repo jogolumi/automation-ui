@@ -55,7 +55,15 @@ Para ejecutar sin ventana, omite `--headed`. Para ejecutar toda la suite:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-La suite inicial tiene siete casos: seis validaciones de configuración y una prueba de navegador.
+La suite actual tiene 22 casos: 17 sin navegador y cinco con navegador. Incluye la base de Fase 1 y el Screenplay mínimo de Fase 2.
+
+Para ejecutar las cuatro demostraciones nuevas de Screenplay viendo el navegador:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/smoke/test_screenplay.py -v --headed
+```
+
+La [entrega de Fase 2](fase2-screenplay.md) explica Actor, capacidades, tareas, preguntas y los pasos anidados en Allure.
 
 ## 5. Probar con Microsoft Edge
 

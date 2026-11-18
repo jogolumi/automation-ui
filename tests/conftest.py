@@ -8,11 +8,19 @@ import pytest
 from playwright.sync_api import expect
 
 from config.settings import Settings
+from abilities.browse_the_web import BrowseTheWeb
+from screenplay import Actor
 
 
 @pytest.fixture(scope="session")
 def settings():
     return Settings.from_environment()
+
+
+@pytest.fixture
+def actor(page):
+    """Actor por prueba; Allure se conecta aquí y no dentro del núcleo."""
+    return Actor("Analista QA", report_step=allure.step).who_can(BrowseTheWeb(page))
 
 
 @pytest.fixture(scope="session")
