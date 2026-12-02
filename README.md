@@ -1,5 +1,11 @@
 # Automatización web con Python, Playwright, Pytest y Allure
 
+## Fase 3 · Login de Sauce Demo
+
+La suite comprueba que un usuario válido llega a `/inventory.html` y que una contraseña incorrecta muestra el mensaje de rechazo y deja al usuario en el formulario. Ambos casos usan Screenplay, Playwright y los pasos de Allure de la Fase 2.
+
+Configura `QA_BASE_URL`, `QA_USERNAME` y `QA_PASSWORD` para ejecutar los dos escenarios con `pytest -m sauce_demo`. La [guía de Windows](docs/ejecutar-en-windows.md#6-probar-el-login-de-sauce-demo) incluye los comandos de PowerShell y el reporte.
+
 ## Fase 2: Screenplay mínimo disponible
 
 Se incorporaron Actor, BrowseTheWeb, los contratos Interaction/Task/Question y las interacciones Click, Enter y Press. La [entrega de Fase 2](docs/fase2-screenplay.md) explica las decisiones, archivos, comandos, resultados, errores comunes y criterios de aceptación.
@@ -10,7 +16,7 @@ Para ejecutar la demostración en tu Windows, desde la raíz del proyecto:
 .\.venv\Scripts\python.exe -m pytest tests/smoke/test_screenplay.py -v --headed
 ```
 
-Resultado esperado: **4 passed**. La suite completa tiene 22 casos. El ejemplo es un formulario local sintético, sin credenciales ni servicios externos.
+Resultado esperado: **4 passed**. La base de las Fases 1 y 2 tiene 22 casos. El ejemplo es un formulario local sintético, sin credenciales ni servicios externos.
 
 ## Empezar en tu computadora Windows
 
@@ -69,7 +75,7 @@ En una máquina sin Chromium, omitir `QA_BROWSER_EXECUTABLE`: el script instala 
 
 ## Configuración y ejecución
 
-`.env.example` enumera las variables. No se carga automáticamente: exportar las necesarias en el shell o inyectarlas desde la configuración del entorno. `QA_ENV` es una etiqueta de ambiente; `QA_BASE_URL` debe configurarse para cada destino autorizado. El smoke local no necesita URL ni credenciales. `QA_TIMEOUT_MS` controla acciones, navegación y expectativas web. Los secretos se inyectarán únicamente cuando haya una prueba de negocio que los requiera.
+`.env.example` enumera las variables. No se carga automáticamente: exportar las necesarias en el shell o inyectarlas desde la configuración del entorno. `QA_ENV` es una etiqueta de ambiente; `QA_BASE_URL` debe configurarse para cada destino autorizado. El smoke local no necesita URL ni credenciales. `QA_TIMEOUT_MS` controla acciones, navegación y expectativas web. Las pruebas de login requieren `QA_USERNAME` y `QA_PASSWORD` cuando se configura `QA_BASE_URL`.
 
 ```bash
 pytest -m smoke --alluredir=reports/smoke-chromium
@@ -80,7 +86,7 @@ pytest --headed -m smoke --alluredir=reports/smoke-headed
 
 `--headed` requiere una sesión gráfica o Xvfb. La ejecución por defecto es headless. Edge usa `--browser chromium --browser-channel msedge`: no es un browser type diferente. Si Edge está instalado convencionalmente, no hace falta `QA_EDGE_EXECUTABLE`. Esa variable permite utilizar el paquete extraído y verificado por el script. No usar el ejecutable de Chromium como sustituto de Edge.
 
-Se registra `regression`, de modo que `pytest -m regression` será válido cuando existan esos casos. Hoy selecciona cero y devuelve 5: no es una validación. `pytest tests/e2e/` se habilitará al añadir las pruebas de negocio en Fase 3; no se crea un directorio vacío para aparentar cobertura. No se ha habilitado ejecución paralela.
+`pytest -m regression` y `pytest tests/e2e/` seleccionan los dos casos de Sauce Demo. Si `QA_BASE_URL` está vacía, Pytest los marca como omitidos.
 
 ## Allure: resultados y reporte
 
@@ -107,7 +113,7 @@ pytest -q --alluredir=reports/verificacion
 test -s reports/allure-report/index.html
 ```
 
-Resultado esperado actual en la suite completa: 22 pruebas aprobadas. `-m smoke` ejecuta cinco casos: uno de Fase 1 y cuatro de Fase 2. Verificar en los resultados Allure `status=passed`, etiquetas y pasos; abrir el HTML en un visor autorizado cuando se disponga de él.
+Con Sauce Demo configurado se esperan 24 pruebas aprobadas. Sin `QA_BASE_URL` se esperan 22 aprobadas y 2 omitidas. `-m smoke` ejecuta cinco casos: uno de Fase 1 y cuatro de Fase 2. Verificar en los resultados Allure `status=passed`, etiquetas y pasos; abrir el HTML en un visor autorizado cuando se disponga de él.
 
 También se validó el hook provocando un fallo deliberado en una prueba temporal **fuera de la suite**: pytest devolvió 1, el JSON mantuvo el error original y referenció una captura PNG no vacía. No añadir ese fallo a las pruebas normales ni contar esa ejecución como aprobada.
 
@@ -129,5 +135,3 @@ También se validó el hook provocando un fallo deliberado en una prueba tempora
 ## Criterios de aceptación y próximo incremento
 
 La Fase 1 requiere que los checks obligatorios anteriores pasen, sin secretos nuevos versionados, con resultados distinguibles de los del proyecto legado. Headed y la aplicación real se mantienen como verificaciones separadas. El estado ejecutado de esta entrega se detalla en `docs/validacion-fase1.md`.
-
-La Fase 2 está implementada y documentada en `docs/fase2-screenplay.md`. El próximo incremento es Fase 3, que requiere URL autorizada, usuarios sintéticos, estados positivo/negativo y observación del DOM de login. No se implementarán altas, modificaciones, API ni escrituras de bases de datos sin contratos y autorizaciones correspondientes.

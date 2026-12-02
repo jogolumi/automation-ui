@@ -14,14 +14,14 @@ Debe mostrar `Python 3.12.x`. Si no reconoce `py`, cierra y vuelve a abrir Power
 
 ## 2. Descargar el código
 
-En https://github.com/jogolumi/automation-ui selecciona la rama `feat/python-qa-local-windows`. Pulsa **Code → Download ZIP**, descomprime el archivo y abre la carpeta donde aparecen `pytest.ini`, `requirements.lock` y `scripts`.
+En https://github.com/jogolumi/automation-ui selecciona la rama `feat/sauce-demo-login`. Pulsa **Code → Download ZIP**, descomprime el archivo y abre la carpeta donde aparecen `pytest.ini`, `requirements.lock` y `scripts`.
 
 Dentro de esa carpeta, haz clic derecho y selecciona **Abrir en Terminal** (o abre PowerShell y entra a esa carpeta con `cd`). También puedes abrirla con Visual Studio Code y usar **Terminal → New Terminal**.
 
 Si ya utilizas Git, puedes clonar esa rama:
 
 ```powershell
-git clone --branch feat/python-qa-local-windows https://github.com/jogolumi/automation-ui.git
+git clone --branch feat/sauce-demo-login https://github.com/jogolumi/automation-ui.git
 cd automation-ui
 ```
 
@@ -55,7 +55,7 @@ Para ejecutar sin ventana, omite `--headed`. Para ejecutar toda la suite:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-La suite actual tiene 22 casos: 17 sin navegador y cinco con navegador. Incluye la base de Fase 1 y el Screenplay mínimo de Fase 2.
+Una sesión sin `QA_BASE_URL` ejecuta los 22 casos locales de las Fases 1 y 2 y omite los dos casos de Sauce Demo.
 
 Para ejecutar las cuatro demostraciones nuevas de Screenplay viendo el navegador:
 
@@ -75,6 +75,26 @@ Si Edge está instalado en Windows:
 
 No utilices `scripts/install_edge.py` en Windows: ese script pertenece a la instalación Linux de la nube. No copies las variables `QA_BROWSER_EXECUTABLE` o `QA_EDGE_EXECUTABLE` de la nube a tu PC; Playwright encontrará los navegadores locales.
 
+## 6. Probar el login de Sauce Demo
+
+Desde la raíz del proyecto, en PowerShell, introduce el usuario estándar y la contraseña de demostración que aparecen en la pantalla pública de Sauce Demo. El caso negativo genera su propia contraseña incorrecta para ese mismo usuario.
+
+```powershell
+$env:QA_BASE_URL = 'https://www.saucedemo.com/'
+$env:QA_USERNAME = Read-Host 'Usuario estándar de Sauce Demo'
+$qaDemoSecret = Read-Host 'Contraseña de Sauce Demo' -AsSecureString
+$env:QA_PASSWORD = [System.Net.NetworkCredential]::new('', $qaDemoSecret).Password
+Remove-Variable qaDemoSecret
+
+.\.venv\Scripts\python.exe -m pytest -m sauce_demo -v --headed --alluredir=reports/sauce-demo-results --clean-alluredir
+
+Remove-Item Env:QA_USERNAME, Env:QA_PASSWORD, Env:QA_BASE_URL
+```
+
+El resultado esperado es `2 passed`. Para ejecutar en segundo plano, omite `--headed`. Si falta la URL se omiten ambos casos. Si falta alguna credencial con la URL configurada, Pytest indica el nombre de la variable requerida. El comando limpia los resultados anteriores de `reports/sauce-demo-results` antes de escribir los nuevos.
+
+Los localizadores de usuario, contraseña, botón, error e inventario usan los atributos `data-test` de Sauce Demo. El caso positivo comprueba la URL y la lista visible del inventario. El negativo comprueba el mensaje exacto, la URL de login y que el botón sigue visible. [Código oficial de Sauce Labs](https://github.com/saucelabs/sample-app-web).
+
 ## Reportes Allure, opcionales para empezar
 
 Las pruebas escriben resultados en `reports/allure-results`. Para convertirlos en un reporte HTML necesitas además Java 17+ y Node.js/npm. Una vez instalados:
@@ -85,6 +105,8 @@ npm install --prefix .tools allure-commandline@2.36.0
 .\.tools\node_modules\.bin\allure.cmd generate reports/prueba-local --clean -o reports/allure-report
 .\.tools\node_modules\.bin\allure.cmd open reports/allure-report
 ```
+
+Para abrir el reporte de los dos casos de Sauce Demo después del paso 6, usa `.\.tools\node_modules\.bin\allure.cmd serve reports/sauce-demo-results`.
 
 Utiliza una carpeta nueva para los resultados de cada ejecución que quieras conservar. No mezcles resultados antiguos con nuevos al analizar una ejecución.
 
