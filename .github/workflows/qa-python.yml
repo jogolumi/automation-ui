@@ -1,0 +1,88 @@
+name: QA Python en Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      include_sauce_demo:
+        description: Ejecutar también los dos casos contra Sauce Demo
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: Pytest y Allure (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock
+
+      - name: Instalar dependencias y Chromium
+        run: python scripts/setup_local.py
+
+      - name: Preparar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Node.js para Allure
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Instalar Allure CLI
+        id: allure
+        run: npm install --prefix .tools --no-audit --no-fund allure-commandline@2.36.0
+
+      - name: Ejecutar Pytest
+        env:
+          QA_ENV: github-actions
+          INCLUDE_SAUCE_DEMO: ${{ inputs.include_sauce_demo }}
+          QA_BASE_URL: ${{ inputs.include_sauce_demo && 'https://www.saucedemo.com/' || '' }}
+          QA_USERNAME: ${{ inputs.include_sauce_demo && secrets.QA_USERNAME || '' }}
+          QA_PASSWORD: ${{ inputs.include_sauce_demo && secrets.QA_PASSWORD || '' }}
+        run: |
+          $pytestArgs = @('-m', 'pytest', '-ra', '--clean-alluredir')
+          if ($env:INCLUDE_SAUCE_DEMO -eq 'true') {
+            if ([string]::IsNullOrWhiteSpace($env:QA_USERNAME) -or [string]::IsNullOrWhiteSpace($env:QA_PASSWORD)) {
+              throw 'Configura los secretos QA_USERNAME y QA_PASSWORD con las credenciales públicas de Sauce Demo.'
+            }
+          } else {
+            $pytestArgs += @('-m', 'not sauce_demo')
+          }
+          & .\.venv\Scripts\python.exe @pytestArgs
+
+      - name: Generar reporte Allure
+        if: ${{ !cancelled() && steps.allure.outcome == 'success' }}
+        run: |
+          if (Test-Path 'reports/allure-results') {
+            & .\.tools\node_modules\.bin\allure.cmd generate reports/allure-results --clean -o reports/allure-report
+          }
+
+      - name: Publicar resultados y reporte
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-windows
+          path: |
+            reports/allure-results/
+            reports/allure-report/
+          retention-days: 14

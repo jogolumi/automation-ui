@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Formulario sintético de Screenplay</title>
+<label for="alias">Alias sintético</label>
+<input id="alias" autocomplete="off">
+<button id="confirm" type="button" disabled>Confirmar</button>
+<p role="status" aria-label="Validación" id="validation"></p>
+<p role="status" aria-label="Resultado" id="result" data-state="pending"></p>
+<script>
+  const alias = document.getElementById('alias');
+  const confirm = document.getElementById('confirm');
+  const validation = document.getElementById('validation');
+  const result = document.getElementById('result');
+  alias.addEventListener('input', () => {
+    confirm.disabled = true;
+    validation.textContent = '';
+    result.textContent = '';
+    result.dataset.state = 'pending';
+  });
+  alias.addEventListener('blur', () => {
+    const valid = alias.value.trim().length > 0;
+    confirm.disabled = !valid;
+    validation.textContent = valid ? 'Alias validado' : '';
+  });
+  confirm.addEventListener('click', () => {
+    result.textContent = 'Procesado: ' + alias.value;
+    result.dataset.state = 'processed';
+  });
+</script>
+</html>
