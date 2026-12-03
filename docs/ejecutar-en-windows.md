@@ -14,14 +14,14 @@ Debe mostrar `Python 3.12.x`. Si no reconoce `py`, cierra y vuelve a abrir Power
 
 ## 2. Descargar el código
 
-En https://github.com/jogolumi/automation-ui selecciona la rama `feat/sauce-demo-login`. Pulsa **Code → Download ZIP**, descomprime el archivo y abre la carpeta donde aparecen `pytest.ini`, `requirements.lock` y `scripts`.
+En https://github.com/jogolumi/automation-ui selecciona la rama `main`. Pulsa **Code → Download ZIP**, descomprime el archivo y abre la carpeta donde aparecen `pytest.ini`, `requirements.lock` y `scripts`.
 
 Dentro de esa carpeta, haz clic derecho y selecciona **Abrir en Terminal** (o abre PowerShell y entra a esa carpeta con `cd`). También puedes abrirla con Visual Studio Code y usar **Terminal → New Terminal**.
 
 Si ya utilizas Git, puedes clonar esa rama:
 
 ```powershell
-git clone --branch feat/sauce-demo-login https://github.com/jogolumi/automation-ui.git
+git clone https://github.com/jogolumi/automation-ui.git
 cd automation-ui
 ```
 
@@ -49,13 +49,13 @@ Se abrirá Chromium, completará un formulario local con datos sintéticos, comp
 
 Es una prueba de instalación. Todavía no ingresa a la aplicación bancaria ni realiza un login real.
 
-Para ejecutar sin ventana, omite `--headed`. Para ejecutar toda la suite:
+Para ejecutar sin ventana, omite `--headed`. Para ejecutar las 22 comprobaciones locales:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m pytest -m "not sauce_demo" -v
 ```
 
-Una sesión sin `QA_BASE_URL` ejecuta los 22 casos locales de las Fases 1 y 2 y omite los dos casos de Sauce Demo.
+El filtro excluye los dos casos de Sauce Demo. Con las variables del paso 6 y sin filtro, se ejecutan los 24 casos.
 
 Para ejecutar las cuatro demostraciones nuevas de Screenplay viendo el navegador:
 
@@ -124,4 +124,4 @@ Si falla un paso, comparte el comando y el mensaje de error, sin contraseñas ni
 
 ## Qué se comprobó antes de entregarlo
 
-El instalador local se ejecutó en Linux con descarga de navegador omitida y Chromium preinstalado. El código Python y el formulario funcionan en Chromium y Edge en Linux. La ejecución en Windows queda pendiente de comprobar en tu computadora: este entorno no dispone de Windows. El script utiliza las rutas y APIs de Python correspondientes a cada sistema.
+El flujo **QA Python en Windows** ejecuta el mismo instalador y las 22 pruebas locales en un runner de GitHub Actions. Esa ejecución valida la instalación y Chromium en modo headless. El modo con ventana se puede comprobar con el comando del paso 4.
